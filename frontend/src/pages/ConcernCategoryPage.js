@@ -216,49 +216,50 @@ export function ProductCard({ product, compact = false }) {
         </div>
       </Link>
 
-      {/* CONTENT — same structure for live and TBL products */}
+      {/* CONTENT — same structure for live and TBL products. Strict min-heights
+           keep every row aligned across cards regardless of text length. */}
       <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-1 flex flex-col flex-1 border-t border-stone-100">
         {/* BRAND EYEBROW */}
-        <p className="text-[9px] sm:text-[10px] font-black tracking-[0.22em] uppercase text-green-700 mb-0.5 mt-2">Celesta Glow</p>
+        <p className="text-[9px] sm:text-[10px] font-black tracking-[0.22em] uppercase text-green-700 mb-0.5 mt-2 leading-none h-3">Celesta Glow</p>
 
-        {/* TITLE */}
+        {/* TITLE — exactly 2 lines */}
         <Link to={`/product/${product.slug}`}>
-          <h3 className="font-semibold text-stone-900 text-[13px] sm:text-[14px] leading-snug mb-0.5 group-hover:text-green-700 line-clamp-2 transition-colors min-h-[34px] sm:min-h-[36px]" data-testid={`product-name-${product.slug}`}>
+          <h3 className="font-semibold text-stone-900 text-[13px] sm:text-[14px] leading-snug mb-1 group-hover:text-green-700 line-clamp-2 transition-colors h-[34px] sm:h-[40px]" data-testid={`product-name-${product.slug}`}>
             {product.short_name}
           </h3>
         </Link>
 
-        {/* INGREDIENTS / SIZE */}
-        <p className="text-[10px] sm:text-[11px] text-stone-500 line-clamp-1 mb-2">
+        {/* INGREDIENTS / SIZE — exactly 1 line, fixed height */}
+        <p className="text-[10px] sm:text-[11px] text-stone-500 line-clamp-1 mb-2 h-[14px] sm:h-[16px]">
           {product.key_ingredients || product.size || 'Clinically formulated'}
         </p>
 
-        {/* PRICE ROW — always shown */}
-        <div className="flex items-baseline flex-wrap gap-x-1.5 sm:gap-x-2 gap-y-0.5 mb-2">
+        {/* PRICE ROW — fixed height so cards with no discount still align */}
+        <div className="flex items-baseline flex-nowrap gap-x-1.5 sm:gap-x-2 mb-2 h-[22px] sm:h-[26px]">
           <span className="text-[11px] sm:text-xs text-stone-400 line-through">₹{product.mrp}</span>
-          <span className="text-base sm:text-lg font-black text-stone-900">₹{product.prepaid_price}</span>
+          <span className="text-base sm:text-lg font-black text-stone-900 leading-none">₹{product.prepaid_price}</span>
           {product.discount_percent > 0 && (
-            <span className="text-[10px] sm:text-[11px] font-black text-green-700 border-l border-stone-200 pl-1.5 sm:pl-2">{product.discount_percent}% Off</span>
+            <span className="text-[10px] sm:text-[11px] font-black text-green-700 border-l border-stone-200 pl-1.5 sm:pl-2 whitespace-nowrap">{product.discount_percent}% Off</span>
           )}
         </div>
 
-        {/* COUPON PILL — always shown */}
-        <div className="inline-flex items-center gap-1.5 self-start bg-green-50 border border-green-100 rounded-full px-2 py-1 mb-1.5 max-w-full">
+        {/* COUPON PILL — fixed height */}
+        <div className="inline-flex items-center gap-1.5 self-start bg-green-50 border border-green-100 rounded-full px-2 mb-1.5 h-[22px] max-w-full">
           <span className="w-3.5 h-3.5 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
             <Check size={8} className="text-white" strokeWidth={3} />
           </span>
-          <p className="text-[10px] sm:text-[11px] text-green-800 font-bold leading-tight truncate">
+          <p className="text-[10px] sm:text-[11px] text-green-800 font-bold leading-none truncate">
             Get it for ₹{product.prepaid_price - 50}
           </p>
         </div>
 
-        {/* COMPLIMENTARY GIFT LINE — always shown */}
-        <p className="text-[10px] sm:text-[11px] text-emerald-700 font-bold mb-2 flex items-center gap-1">
+        {/* COMPLIMENTARY GIFT LINE — fixed height */}
+        <p className="text-[10px] sm:text-[11px] text-emerald-700 font-bold mb-2 flex items-center gap-1 h-[14px] sm:h-[16px] leading-none">
           <Sparkles size={10} /> Free skin analysis included
         </p>
 
-        {/* RATING — always shown */}
-        <div className="flex items-center gap-1 mb-2.5">
+        {/* RATING — fixed height */}
+        <div className="flex items-center gap-1 mb-2.5 h-[14px] leading-none">
           <div className="flex">
             {[1,2,3,4,5].map(i => (
               <Star key={i} size={11} className={i <= Math.floor(product.rating || 4.8) ? 'fill-amber-400 text-amber-400' : 'text-stone-200'} />

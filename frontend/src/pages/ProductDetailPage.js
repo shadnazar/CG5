@@ -352,42 +352,47 @@ function ProductDetailPage() {
           </div>
         )}
 
-        {/* Clinical / Efficacy Stats — niche-aware: uses product.clinical_stats or derives from benefits */}
-        <div className="mt-12 bg-gradient-to-br from-green-900 via-green-800 to-teal-900 rounded-3xl p-6 sm:p-8 text-white">
-          <p className="text-xs font-bold text-green-300 uppercase tracking-[0.2em] text-center mb-1">{isCos ? 'Performance Highlights' : 'Clinical Study Results'}</p>
-          <h3 className="text-lg font-bold text-center mb-5">{isCos ? 'Wear-tested by 500+ Customers' : 'Proven by 500+ Participants'}</h3>
-          <div className="grid grid-cols-4 gap-3">
-            {stats.map((r, i) => (
-              <div key={i} className="text-center bg-white/10 backdrop-blur-sm rounded-2xl py-3 px-2">
-                <p className="text-2xl sm:text-3xl font-black text-green-300">{r.s}</p>
-                <p className="text-xs text-green-200 mt-1 leading-tight">{r.d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Dermatologist — premium */}
-        <div className="mt-12">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.15em] text-center mb-1">Expert Endorsements</p>
-          <h3 className="text-lg font-bold text-gray-900 text-center mb-5">Dermatologist Approved</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {dermats.map((d, i) => (
-              <div key={i} className="bg-gradient-to-b from-white to-stone-50 rounded-2xl p-4 border border-stone-100 shadow-sm">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center ring-2 ring-green-200">
-                    <User size={18} className="text-green-600" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-gray-900 text-sm">{d.n}</p>
-                    <p className="text-xs text-green-600 font-medium">{d.c}</p>
-                  </div>
+        {/* Clinical / Efficacy Stats — only relevant for anti-aging or when backend provides explicit stats.
+            Skipped for plain skincare/cosmetics so the page stays focused on what matters for that product. */}
+        {(product.niche === 'anti-aging' || (Array.isArray(product.clinical_stats) && product.clinical_stats.length > 0)) && (
+          <div className="mt-12 bg-gradient-to-br from-green-900 via-green-800 to-teal-900 rounded-3xl p-6 sm:p-8 text-white">
+            <p className="text-xs font-bold text-green-300 uppercase tracking-[0.2em] text-center mb-1">{isCos ? 'Performance Highlights' : 'Clinical Study Results'}</p>
+            <h3 className="text-lg font-bold text-center mb-5">{isCos ? 'Wear-tested by 500+ Customers' : 'Proven by 500+ Participants'}</h3>
+            <div className="grid grid-cols-4 gap-3">
+              {stats.map((r, i) => (
+                <div key={i} className="text-center bg-white/10 backdrop-blur-sm rounded-2xl py-3 px-2">
+                  <p className="text-2xl sm:text-3xl font-black text-green-300">{r.s}</p>
+                  <p className="text-xs text-green-200 mt-1 leading-tight">{r.d}</p>
                 </div>
-                <div className="flex gap-0.5 mb-2">{[1,2,3,4,5].map(s => <Star key={s} size={11} className="fill-amber-400 text-amber-400" />)}</div>
-                <p className="text-sm text-gray-600 italic leading-relaxed">"{d.q}"</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* Dermatologist Approved — relevant for skincare & anti-aging only. Hidden for cosmetics. */}
+        {!isCos && (
+          <div className="mt-12">
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.15em] text-center mb-1">Expert Endorsements</p>
+            <h3 className="text-lg font-bold text-gray-900 text-center mb-5">Dermatologist Approved</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {dermats.map((d, i) => (
+                <div key={i} className="bg-gradient-to-b from-white to-stone-50 rounded-2xl p-4 border border-stone-100 shadow-sm">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center ring-2 ring-green-200">
+                      <User size={18} className="text-green-600" />
+                    </div>
+                    <div>
+                      <p className="font-bold text-gray-900 text-sm">{d.n}</p>
+                      <p className="text-xs text-green-600 font-medium">{d.c}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-0.5 mb-2">{[1,2,3,4,5].map(s => <Star key={s} size={11} className="fill-amber-400 text-amber-400" />)}</div>
+                  <p className="text-sm text-gray-600 italic leading-relaxed">"{d.q}"</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Reviews — premium style */}
         <div className="mt-12">
@@ -413,32 +418,36 @@ function ProductDetailPage() {
           </div>
         </div>
 
-        {/* Related Products */}
-        {allProducts.length > 0 && (
-          <div className="mt-12">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.15em] text-center mb-1">Complete Your Routine</p>
-            <h3 className="text-lg font-bold text-gray-900 text-center mb-5">You Might Also Like</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {allProducts.slice(0, 4).map(p => (
-                <div key={p.slug} className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-lg transition-all group">
-                  <Link to={`/product/${p.slug}`}>
-                    <div className="aspect-square bg-gradient-to-br from-stone-50 to-gray-50 flex items-center justify-center p-3 group-hover:scale-105 transition-transform">
-                      {p.images?.[0] ? <img src={p.images[0]} alt="" className="w-full h-full object-contain" /> : <Sparkles className="w-10 h-10 text-green-200" />}
+        {/* Related Products — same niche only */}
+        {(() => {
+          const related = allProducts.filter(x => x.niche === product.niche).slice(0, 4);
+          if (!related.length) return null;
+          return (
+            <div className="mt-12">
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.15em] text-center mb-1">Complete Your Routine</p>
+              <h3 className="text-lg font-bold text-gray-900 text-center mb-5">You Might Also Like</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {related.map(p => (
+                  <div key={p.slug} className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-lg transition-all group">
+                    <Link to={`/product/${p.slug}`}>
+                      <div className="aspect-square bg-gradient-to-br from-stone-50 to-gray-50 flex items-center justify-center p-3 group-hover:scale-105 transition-transform">
+                        {p.images?.[0] ? <img src={p.images[0]} alt="" className="w-full h-full object-contain" /> : <Sparkles className="w-10 h-10 text-green-200" />}
+                      </div>
+                    </Link>
+                    <div className="p-3">
+                      <p className="font-semibold text-xs text-gray-900 line-clamp-1">{p.short_name}</p>
+                      <div className="flex items-baseline gap-1.5 mt-1 mb-2">
+                        <span className="font-bold text-sm text-gray-900">₹{p.prepaid_price}</span>
+                        <span className="text-xs text-gray-400 line-through">₹{p.mrp}</span>
+                      </div>
+                      <button onClick={() => addToCart(p.slug)} className="w-full bg-green-600 text-white text-xs font-bold py-2 rounded-xl hover:bg-green-700 transition-colors" data-testid={`related-add-${p.slug}`}>Add to Cart</button>
                     </div>
-                  </Link>
-                  <div className="p-3">
-                    <p className="font-semibold text-xs text-gray-900 line-clamp-1">{p.short_name}</p>
-                    <div className="flex items-baseline gap-1.5 mt-1 mb-2">
-                      <span className="font-bold text-sm text-gray-900">₹{p.prepaid_price}</span>
-                      <span className="text-xs text-gray-400 line-through">₹{p.mrp}</span>
-                    </div>
-                    <button onClick={() => addToCart(p.slug)} className="w-full bg-green-600 text-white text-xs font-bold py-2 rounded-xl hover:bg-green-700 transition-colors" data-testid={`related-add-${p.slug}`}>Add to Cart</button>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* FAQ */}
         <div className="mt-12 max-w-2xl mx-auto">
