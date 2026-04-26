@@ -234,12 +234,9 @@ function ReviewsSection({ accent, accentDark }) {
           {reviews.map(r => (
             <div key={r.name} className="relative bg-gradient-to-br from-stone-50 to-white rounded-2xl ring-1 ring-stone-200 p-4 sm:p-5 hover:shadow-md transition-all" data-testid={`review-${r.name}`}>
               <Quote size={26} className="absolute top-3 right-3 text-stone-200" />
-              <div className="flex items-center gap-3 mb-3">
-                <img src={r.image} alt={r.name} loading="lazy" className="w-11 h-11 rounded-full object-cover ring-2 ring-white shadow-sm" />
-                <div className="min-w-0">
-                  <p className="text-sm font-black text-stone-900 flex items-center gap-1 truncate">{r.name} <span className="text-stone-400 font-medium">· {r.age}</span></p>
-                  <p className="text-[11px] text-stone-500">{r.city}</p>
-                </div>
+              <div className="mb-3">
+                <p className="text-sm font-black text-stone-900 flex items-center gap-1 truncate">{r.name} <span className="text-stone-400 font-medium">· {r.age}</span></p>
+                <p className="text-[11px] text-stone-500">{r.city}</p>
               </div>
               <div className="flex items-center gap-0.5 mb-2">
                 {[...Array(r.rating)].map((_, i) => <Star key={i} size={11} className="fill-amber-400 text-amber-400" />)}

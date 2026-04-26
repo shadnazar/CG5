@@ -93,12 +93,15 @@ function NicheSection({ slug, items, children }) {
 
 /**
  * /categories — full-width Amazon-style hub.
- *  - Three sections (Anti-Aging products → Skincare categories → Cosmetics categories).
+ *  - Three sections (Anti-Aging products → Skincare CONCERNS → Cosmetics categories).
+ *  - Skincare is niche-based: shows skin-problem concerns (anti-aging, acne, pigmentation…)
+ *    that redirect to /concern/:slug.
  *  - Each section: clean white card + 4 cols (mobile) / 6 cols (sm) / 8 cols (lg) circle grid.
  *  - Single search input filters all 3 sections live.
  */
 export default function CategoriesPage() {
   const [categories, setCategories] = useState([]);
+  const [concerns, setConcerns] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
@@ -106,16 +109,13 @@ export default function CategoriesPage() {
   useEffect(() => {
     Promise.all([
       axios.get(`${API}/api/categories`),
+      axios.get(`${API}/api/concerns`),
       axios.get(`${API}/api/products`),
     ])
-      .then(([c, p]) => { setCategories(c.data || []); setProducts(p.data || []); })
+      .then(([c, cn, p]) => { setCategories(c.data || []); setConcerns(cn.data || []); setProducts(p.data || []); })
       .finally(() => setLoading(false));
   }, []);
 
-  const skincareCats = useMemo(
-    () => categories.filter(c => c.group === 'skincare').sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)),
-    [categories]
-  );
   const cosmeticsCats = useMemo(
     () => categories.filter(c => c.group === 'cosmetics').sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)),
     [categories]
@@ -180,18 +180,18 @@ export default function CategoriesPage() {
               </div>
             </NicheSection>
 
-            {/* SKINCARE — categories */}
-            <NicheSection slug="skincare" items={skincareCats}>
+            {/* SKINCARE — niche-based: skin problems / concerns → /concern/:slug */}
+            <NicheSection slug="skincare" items={concerns}>
               <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-6 sm:gap-y-8">
-                {skincareCats.filter(filterFn).map(c => (
+                {concerns.filter(filterFn).map(c => (
                   <Circle
                     key={c.slug}
-                    to={`/category/${c.slug}`}
+                    to={`/concern/${c.slug}`}
                     image={c.image}
                     label={c.name}
                     accent={NICHES_META['skincare'].accent}
                     icon={c.icon}
-                    testId={`cat-circle-${c.slug}`}
+                    testId={`cat-concern-${c.slug}`}
                   />
                 ))}
               </div>

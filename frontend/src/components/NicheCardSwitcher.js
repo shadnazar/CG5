@@ -50,7 +50,7 @@ export default function NicheCardSwitcher() {
                 to={n.route}
                 data-testid={`niche-card-${n.slug}`}
                 aria-label={n.name}
-                className={`group relative block aspect-[7/6] sm:aspect-[5/3] lg:aspect-[2/1] rounded-2xl overflow-hidden bg-stone-100 transition-all duration-300 ${
+                className={`group relative block aspect-[7/6] sm:aspect-[5/3] lg:aspect-[5/2] rounded-2xl overflow-hidden bg-stone-100 transition-all duration-300 ${
                   active
                     ? 'ring-2 sm:ring-[3px] shadow-lg shadow-black/10 scale-[1.01]'
                     : 'ring-1 ring-stone-200 hover:ring-stone-300 hover:-translate-y-0.5 hover:shadow-md'

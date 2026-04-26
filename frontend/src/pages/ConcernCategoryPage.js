@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { Star, ShoppingCart, ArrowRight, BadgeCheck, Heart, ChevronLeft, Sparkles, Eye, Flame, Award, Clock, Check } from 'lucide-react';
+import { Star, ShoppingCart, ArrowRight, BadgeCheck, Heart, ChevronLeft, Sparkles, Award, Clock, Check } from 'lucide-react';
 import { addToCart } from './Homepage';
 import CircularCategoryStrip from '../components/CircularCategoryStrip';
 
@@ -164,76 +164,54 @@ export default function ConcernCategoryPage({ mode = 'concern' }) {
 
 
 /**
- * Reusable Product Card — fully responsive, consistent heights via flex.
- * Used on Shop, Concern, Category, and niche-home pages.
+ * Reusable Product Card — clean, minimal layout (Nykaa-style).
+ *  - Top ribbon: TBL countdown / Bestseller / New Launch / etc.
+ *  - White image area with discount chip top-left + heart top-right.
+ *  - Brand label (uppercase eyebrow) + product name + ingredients.
+ *  - MRP struck + sale price + green % off.
+ *  - Green "Get it for ₹X with WELCOME50" pill.
+ *  - "Free Skin Analysis included" small accent line.
+ *  - Star rating + review count.
+ *  - Pill "ADD TO BAG" button in brand green at the bottom.
  */
 export function ProductCard({ product, compact = false }) {
-  const orders = useMemo(() => Math.floor(Math.random() * 40) + 30, [product.slug]); // eslint-disable-line
-  const piecesLeft = useMemo(() => Math.floor(Math.random() * 20) + 5, [product.slug]); // eslint-disable-line
-  const viewing = useMemo(() => Math.floor(Math.random() * 20) + 8, [product.slug]); // eslint-disable-line
-  const stockPct = Math.min(100, Math.max(8, Math.round((piecesLeft / 30) * 100)));
-  const isLowStock = piecesLeft <= 10;
-  const isHotSeller = orders >= 50;
-
   return (
     <div
-      className="group relative bg-white rounded-2xl sm:rounded-3xl ring-1 ring-gray-200/70 hover:ring-green-300 overflow-hidden hover:shadow-[0_18px_50px_-15px_rgba(34,197,94,0.22)] hover:-translate-y-1 transition-all duration-500 flex flex-col h-full"
+      className="group relative bg-white rounded-2xl ring-1 ring-gray-200/70 hover:ring-green-300 overflow-hidden hover:shadow-[0_18px_50px_-15px_rgba(34,197,94,0.22)] hover:-translate-y-0.5 transition-all duration-500 flex flex-col h-full"
       data-testid={`product-card-${product.slug}`}
     >
       {/* TOP RIBBON */}
       {product.is_to_be_launched ? (
-        <div className="bg-gradient-to-r from-green-700 to-green-800 text-white text-[9px] sm:text-[10px] font-black px-2 sm:px-3 py-1 sm:py-1.5 text-center tracking-[0.16em] flex items-center justify-center gap-1 uppercase">
+        <div className="bg-gradient-to-r from-green-700 to-green-800 text-white text-[9px] sm:text-[10px] font-black px-3 py-1.5 text-center tracking-[0.16em] flex items-center justify-center gap-1 uppercase">
           <Clock size={10} />
           {product.days_to_launch != null ? `Launching in ${product.days_to_launch}d` : 'Coming Soon'}
         </div>
-      ) : (
-        <div className="text-[9px] sm:text-[10px] font-black tracking-[0.16em] uppercase">
-          {product.badge === 'Bestseller' && (
-            <div className="bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 text-amber-950 px-2 sm:px-3 py-1 sm:py-1.5 text-center flex items-center justify-center gap-1 sm:gap-1.5">
-              <Award size={10} /> #1 Bestseller
-            </div>
-          )}
-          {product.badge === 'New Launch' && (
-            <div className="bg-green-700 text-white px-2 sm:px-3 py-1 sm:py-1.5 text-center flex items-center justify-center gap-1 sm:gap-1.5">
-              <Sparkles size={10} /> New Launch
-            </div>
-          )}
-          {!product.badge && (
-            <div className="bg-green-50 text-green-800 px-2 sm:px-3 py-1 sm:py-1.5 text-center flex items-center justify-center gap-1 sm:gap-1.5">
-              <BadgeCheck size={10} /> Derm Tested
-            </div>
-          )}
-          {product.badge && product.badge !== 'Bestseller' && product.badge !== 'New Launch' && (
-            <div className="bg-green-50 text-green-800 px-2 sm:px-3 py-1 sm:py-1.5 text-center flex items-center justify-center gap-1 sm:gap-1.5">
-              <BadgeCheck size={10} /> {product.badge}
-            </div>
-          )}
+      ) : product.badge === 'Bestseller' ? (
+        <div className="absolute top-2.5 left-2.5 z-10 bg-amber-100 text-amber-800 text-[9px] sm:text-[10px] font-black px-2 py-1 rounded-full flex items-center gap-1 tracking-[0.12em] uppercase shadow-sm" data-testid={`badge-bestseller-${product.slug}`}>
+          <Award size={9} /> Bestseller
         </div>
+      ) : product.badge === 'New Launch' ? (
+        <div className="absolute top-2.5 left-2.5 z-10 bg-green-100 text-green-800 text-[9px] sm:text-[10px] font-black px-2 py-1 rounded-full flex items-center gap-1 tracking-[0.12em] uppercase shadow-sm">
+          <Sparkles size={9} /> New
+        </div>
+      ) : product.badge ? (
+        <div className="absolute top-2.5 left-2.5 z-10 bg-stone-100 text-stone-700 text-[9px] sm:text-[10px] font-black px-2 py-1 rounded-full flex items-center gap-1 tracking-[0.12em] uppercase shadow-sm">
+          <BadgeCheck size={9} /> {product.badge}
+        </div>
+      ) : null}
+
+      {/* HEART — top right of image */}
+      {!product.is_to_be_launched && (
+        <button aria-label="Wishlist" data-testid={`wishlist-${product.slug}`} className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/95 backdrop-blur ring-1 ring-gray-200 flex items-center justify-center text-gray-300 hover:text-rose-500 hover:bg-white hover:ring-rose-200 transition-all shadow-sm">
+          <Heart size={14} />
+        </button>
       )}
 
-      {/* CHIPS - corner badges */}
-      <div className="absolute top-7 sm:top-9 left-2 sm:left-3 z-10 flex flex-col gap-1 items-start">
-        {!product.is_to_be_launched && product.discount_percent > 0 && (
-          <span className="bg-red-500 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-md shadow-md tracking-wide">
-            -{product.discount_percent}%
-          </span>
-        )}
-        {isHotSeller && !product.is_to_be_launched && (
-          <span className="bg-orange-500/95 text-white text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md shadow-md flex items-center gap-0.5 sm:gap-1">
-            <Flame size={9} className="fill-white" /> Hot
-          </span>
-        )}
-      </div>
-      <button aria-label="Wishlist" className="absolute top-7 sm:top-9 right-2 sm:right-3 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 backdrop-blur ring-1 ring-gray-200 flex items-center justify-center text-gray-300 hover:text-rose-500 hover:bg-white hover:ring-rose-200 transition-all">
-        <Heart size={12} />
-      </button>
-
-      {/* IMAGE */}
+      {/* IMAGE — clean white card */}
       <Link to={`/product/${product.slug}`} className="block">
-        <div className="aspect-square bg-gradient-to-br from-stone-50 via-white to-green-50/40 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
-          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" style={{ backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(34,197,94,0.10) 0%, transparent 65%)' }} />
+        <div className="aspect-square bg-white flex items-center justify-center p-5 sm:p-6 relative overflow-hidden">
           {product.images?.[0] ? (
-            <img src={product.images[0]} alt={product.short_name} loading="lazy" className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110 drop-shadow-md" />
+            <img src={product.images[0]} alt={product.short_name} loading="lazy" className="max-w-[85%] max-h-[85%] object-contain transition-transform duration-700 group-hover:scale-105" />
           ) : (
             <Sparkles className="w-10 h-10 text-green-200" />
           )}
@@ -241,77 +219,85 @@ export function ProductCard({ product, compact = false }) {
       </Link>
 
       {/* CONTENT */}
-      <div className="p-3 sm:p-4 flex flex-col flex-1">
-        {/* RATING */}
-        <div className="flex items-center gap-1 mb-1">
-          <div className="flex">
-            {[1,2,3,4,5].map(i => (
-              <Star key={i} size={10} className={i <= Math.floor(product.rating || 4.8) ? 'fill-amber-400 text-amber-400' : 'text-gray-200'} />
-            ))}
-          </div>
-          <span className="text-[10px] sm:text-[11px] font-bold text-gray-700">{(product.rating || 4.8).toFixed(1)}</span>
-          <span className="text-[10px] sm:text-[11px] text-gray-400">({product.reviews_count?.toLocaleString() || '0'})</span>
-        </div>
+      <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-1 flex flex-col flex-1 border-t border-stone-100">
+        {/* BRAND EYEBROW */}
+        <p className="text-[9px] sm:text-[10px] font-black tracking-[0.22em] uppercase text-green-700 mb-0.5 mt-2">Celesta Glow</p>
 
-        {/* TITLE — locked min-height for alignment */}
+        {/* TITLE */}
         <Link to={`/product/${product.slug}`}>
-          <h3 className="font-bold text-gray-900 text-[13px] sm:text-[15px] leading-snug mb-1 group-hover:text-green-700 line-clamp-2 transition-colors min-h-[36px] sm:min-h-[40px]">
+          <h3 className="font-semibold text-stone-900 text-[13px] sm:text-[14px] leading-snug mb-0.5 group-hover:text-green-700 line-clamp-2 transition-colors min-h-[34px] sm:min-h-[36px]" data-testid={`product-name-${product.slug}`}>
             {product.short_name}
           </h3>
         </Link>
-        <p className="text-[10px] sm:text-[11px] text-gray-500 line-clamp-1 mb-2 sm:mb-3">
-          {product.key_ingredients || 'Clinically formulated'}
+
+        {/* SIZE / KEY INGREDIENTS */}
+        <p className="text-[10px] sm:text-[11px] text-stone-500 line-clamp-1 mb-2">
+          {product.key_ingredients || product.size || 'Clinically formulated'}
         </p>
 
-        {/* PRICE */}
-        <div className="flex items-baseline gap-1.5 sm:gap-2 mb-2">
-          <span className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">₹{product.prepaid_price}</span>
-          <span className="text-[11px] sm:text-xs text-gray-400 line-through">₹{product.mrp}</span>
-          {product.discount_percent > 0 && (
-            <span className="text-[10px] sm:text-[11px] font-black text-green-700 ml-auto">SAVE ₹{product.mrp - product.prepaid_price}</span>
-          )}
-        </div>
-
-        {/* COUPON */}
+        {/* PRICE ROW */}
         {!product.is_to_be_launched && (
-          <div className="bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2">
-            <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0">
+          <div className="flex items-baseline flex-wrap gap-x-1.5 sm:gap-x-2 gap-y-0.5 mb-2">
+            <span className="text-[11px] sm:text-xs text-stone-400 line-through">₹{product.mrp}</span>
+            <span className="text-base sm:text-lg font-black text-stone-900">₹{product.prepaid_price}</span>
+            {product.discount_percent > 0 && (
+              <span className="text-[10px] sm:text-[11px] font-black text-green-700 border-l border-stone-200 pl-1.5 sm:pl-2">{product.discount_percent}% Off</span>
+            )}
+          </div>
+        )}
+
+        {/* COUPON PILL — clean green chip */}
+        {!product.is_to_be_launched && (
+          <div className="inline-flex items-center gap-1.5 self-start bg-green-50 border border-green-100 rounded-full px-2 py-1 mb-1.5 max-w-full">
+            <span className="w-3.5 h-3.5 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
               <Check size={8} className="text-white" strokeWidth={3} />
-            </div>
-            <p className="text-[10px] sm:text-[11px] text-amber-900 font-semibold leading-tight">
-              ₹{product.prepaid_price - 50} with <span className="font-mono font-black bg-white px-1 py-0.5 rounded text-[9px] sm:text-[10px]">WELCOME50</span>
+            </span>
+            <p className="text-[10px] sm:text-[11px] text-green-800 font-bold leading-tight truncate">
+              Get it for ₹{product.prepaid_price - 50}
             </p>
           </div>
         )}
 
-        {/* SOCIAL PROOF + STOCK */}
-        {!product.is_to_be_launched && !compact && (
-          <div className="mb-2 sm:mb-3 space-y-1 sm:space-y-1.5">
-            <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-semibold">
-              <span className="text-gray-600 flex items-center gap-0.5 sm:gap-1"><Eye size={9} className="text-green-600" /> {viewing} viewing</span>
-              <span className={`font-bold ${isLowStock ? 'text-red-600' : 'text-green-700'}`}>Only {piecesLeft} left</span>
-            </div>
-            <div className="h-1 bg-gray-100 rounded-full overflow-hidden">
-              <div className={`h-full rounded-full transition-all ${isLowStock ? 'bg-gradient-to-r from-red-400 to-red-500' : 'bg-gradient-to-r from-green-400 to-green-600'}`} style={{ width: `${stockPct}%` }} />
-            </div>
-          </div>
+        {/* COMPLIMENTARY GIFT LINE */}
+        {!product.is_to_be_launched && (
+          <p className="text-[10px] sm:text-[11px] text-emerald-700 font-bold mb-2 flex items-center gap-1">
+            <Sparkles size={10} /> Free skin analysis included
+          </p>
         )}
 
-        {/* CTA - pinned to bottom */}
+        {/* RATING */}
+        <div className="flex items-center gap-1 mb-2.5">
+          <div className="flex">
+            {[1,2,3,4,5].map(i => (
+              <Star key={i} size={11} className={i <= Math.floor(product.rating || 4.8) ? 'fill-amber-400 text-amber-400' : 'text-stone-200'} />
+            ))}
+          </div>
+          <span className="text-[10px] sm:text-[11px] text-stone-500">({product.reviews_count?.toLocaleString() || '0'})</span>
+        </div>
+
+        {/* CTA ROW — heart + add to bag pill */}
         {product.is_to_be_launched ? (
-          <button disabled className="mt-auto w-full bg-gray-100 text-gray-400 text-xs sm:text-sm font-bold py-2 sm:py-2.5 rounded-lg sm:rounded-xl flex items-center justify-center gap-1.5 cursor-not-allowed">
+          <button disabled className="mt-auto w-full bg-stone-100 text-stone-400 text-xs sm:text-sm font-bold py-2.5 rounded-full flex items-center justify-center gap-1.5 cursor-not-allowed">
             <Clock size={13} /> Coming Soon
           </button>
         ) : (
-          <button
-            onClick={() => addToCart(product.slug)}
-            className="mt-auto group/btn relative w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-[12px] sm:text-sm font-black py-2.5 sm:py-3 rounded-lg sm:rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 transition-all shadow-md shadow-green-700/20 hover:shadow-lg hover:shadow-green-700/30 hover:-translate-y-0.5"
-            data-testid={`add-cart-${product.slug}`}
-          >
-            <ShoppingCart size={13} />
-            <span className="tracking-wide">ADD TO CART</span>
-            <ArrowRight size={12} className="transition-transform group-hover/btn:translate-x-1" />
-          </button>
+          <div className="mt-auto flex items-center gap-2">
+            <button
+              aria-label="Wishlist"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white ring-1 ring-stone-200 flex items-center justify-center text-stone-400 hover:text-rose-500 hover:ring-rose-200 transition-all flex-shrink-0"
+              data-testid={`wishlist-cta-${product.slug}`}
+            >
+              <Heart size={15} />
+            </button>
+            <button
+              onClick={() => addToCart(product.slug)}
+              className="flex-1 group/btn relative bg-green-600 hover:bg-green-700 text-white text-[12px] sm:text-sm font-bold py-2.5 sm:py-3 rounded-full flex items-center justify-center gap-1.5 transition-all shadow-sm shadow-green-700/20 hover:shadow-md"
+              data-testid={`add-cart-${product.slug}`}
+            >
+              <span className="tracking-wide">Add to Bag</span>
+              <ShoppingCart size={13} />
+            </button>
+          </div>
         )}
       </div>
     </div>
