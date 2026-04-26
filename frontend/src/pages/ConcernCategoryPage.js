@@ -200,12 +200,10 @@ export function ProductCard({ product, compact = false }) {
         </div>
       ) : null}
 
-      {/* HEART — top right of image */}
-      {!product.is_to_be_launched && (
-        <button aria-label="Wishlist" data-testid={`wishlist-${product.slug}`} className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/95 backdrop-blur ring-1 ring-gray-200 flex items-center justify-center text-gray-300 hover:text-rose-500 hover:bg-white hover:ring-rose-200 transition-all shadow-sm">
-          <Heart size={14} />
-        </button>
-      )}
+      {/* HEART — top right of image (always shown for visual consistency) */}
+      <button aria-label="Wishlist" data-testid={`wishlist-${product.slug}`} className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/95 backdrop-blur ring-1 ring-gray-200 flex items-center justify-center text-gray-300 hover:text-rose-500 hover:bg-white hover:ring-rose-200 transition-all shadow-sm">
+        <Heart size={14} />
+      </button>
 
       {/* IMAGE — clean white card */}
       <Link to={`/product/${product.slug}`} className="block">
@@ -218,7 +216,7 @@ export function ProductCard({ product, compact = false }) {
         </div>
       </Link>
 
-      {/* CONTENT */}
+      {/* CONTENT — same structure for live and TBL products */}
       <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-1 flex flex-col flex-1 border-t border-stone-100">
         {/* BRAND EYEBROW */}
         <p className="text-[9px] sm:text-[10px] font-black tracking-[0.22em] uppercase text-green-700 mb-0.5 mt-2">Celesta Glow</p>
@@ -230,42 +228,36 @@ export function ProductCard({ product, compact = false }) {
           </h3>
         </Link>
 
-        {/* SIZE / KEY INGREDIENTS */}
+        {/* INGREDIENTS / SIZE */}
         <p className="text-[10px] sm:text-[11px] text-stone-500 line-clamp-1 mb-2">
           {product.key_ingredients || product.size || 'Clinically formulated'}
         </p>
 
-        {/* PRICE ROW */}
-        {!product.is_to_be_launched && (
-          <div className="flex items-baseline flex-wrap gap-x-1.5 sm:gap-x-2 gap-y-0.5 mb-2">
-            <span className="text-[11px] sm:text-xs text-stone-400 line-through">₹{product.mrp}</span>
-            <span className="text-base sm:text-lg font-black text-stone-900">₹{product.prepaid_price}</span>
-            {product.discount_percent > 0 && (
-              <span className="text-[10px] sm:text-[11px] font-black text-green-700 border-l border-stone-200 pl-1.5 sm:pl-2">{product.discount_percent}% Off</span>
-            )}
-          </div>
-        )}
+        {/* PRICE ROW — always shown */}
+        <div className="flex items-baseline flex-wrap gap-x-1.5 sm:gap-x-2 gap-y-0.5 mb-2">
+          <span className="text-[11px] sm:text-xs text-stone-400 line-through">₹{product.mrp}</span>
+          <span className="text-base sm:text-lg font-black text-stone-900">₹{product.prepaid_price}</span>
+          {product.discount_percent > 0 && (
+            <span className="text-[10px] sm:text-[11px] font-black text-green-700 border-l border-stone-200 pl-1.5 sm:pl-2">{product.discount_percent}% Off</span>
+          )}
+        </div>
 
-        {/* COUPON PILL — clean green chip */}
-        {!product.is_to_be_launched && (
-          <div className="inline-flex items-center gap-1.5 self-start bg-green-50 border border-green-100 rounded-full px-2 py-1 mb-1.5 max-w-full">
-            <span className="w-3.5 h-3.5 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-              <Check size={8} className="text-white" strokeWidth={3} />
-            </span>
-            <p className="text-[10px] sm:text-[11px] text-green-800 font-bold leading-tight truncate">
-              Get it for ₹{product.prepaid_price - 50}
-            </p>
-          </div>
-        )}
-
-        {/* COMPLIMENTARY GIFT LINE */}
-        {!product.is_to_be_launched && (
-          <p className="text-[10px] sm:text-[11px] text-emerald-700 font-bold mb-2 flex items-center gap-1">
-            <Sparkles size={10} /> Free skin analysis included
+        {/* COUPON PILL — always shown */}
+        <div className="inline-flex items-center gap-1.5 self-start bg-green-50 border border-green-100 rounded-full px-2 py-1 mb-1.5 max-w-full">
+          <span className="w-3.5 h-3.5 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
+            <Check size={8} className="text-white" strokeWidth={3} />
+          </span>
+          <p className="text-[10px] sm:text-[11px] text-green-800 font-bold leading-tight truncate">
+            Get it for ₹{product.prepaid_price - 50}
           </p>
-        )}
+        </div>
 
-        {/* RATING */}
+        {/* COMPLIMENTARY GIFT LINE — always shown */}
+        <p className="text-[10px] sm:text-[11px] text-emerald-700 font-bold mb-2 flex items-center gap-1">
+          <Sparkles size={10} /> Free skin analysis included
+        </p>
+
+        {/* RATING — always shown */}
         <div className="flex items-center gap-1 mb-2.5">
           <div className="flex">
             {[1,2,3,4,5].map(i => (
@@ -275,11 +267,24 @@ export function ProductCard({ product, compact = false }) {
           <span className="text-[10px] sm:text-[11px] text-stone-500">({product.reviews_count?.toLocaleString() || '0'})</span>
         </div>
 
-        {/* CTA ROW — heart + add to bag pill */}
+        {/* CTA ROW — only difference between TBL and live: button label */}
         {product.is_to_be_launched ? (
-          <button disabled className="mt-auto w-full bg-stone-100 text-stone-400 text-xs sm:text-sm font-bold py-2.5 rounded-full flex items-center justify-center gap-1.5 cursor-not-allowed">
-            <Clock size={13} /> Coming Soon
-          </button>
+          <div className="mt-auto flex items-center gap-2">
+            <button
+              aria-label="Wishlist"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white ring-1 ring-stone-200 flex items-center justify-center text-stone-400 hover:text-rose-500 hover:ring-rose-200 transition-all flex-shrink-0"
+              data-testid={`wishlist-cta-${product.slug}`}
+            >
+              <Heart size={15} />
+            </button>
+            <button
+              disabled
+              className="flex-1 bg-stone-100 text-stone-500 text-[12px] sm:text-sm font-bold py-2.5 sm:py-3 rounded-full flex items-center justify-center gap-1.5 cursor-not-allowed"
+              data-testid={`coming-soon-${product.slug}`}
+            >
+              <Clock size={13} /> <span className="tracking-wide">Coming Soon</span>
+            </button>
+          </div>
         ) : (
           <div className="mt-auto flex items-center gap-2">
             <button
