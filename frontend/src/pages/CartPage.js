@@ -32,9 +32,52 @@ function CartPage() {
       setCartData(res.data);
       if (initialLoadRef.current) {
         const [allProds, comboRes] = await Promise.all([axios.get(`${API}/api/products`), axios.get(`${API}/api/combos`)]);
-        const cartSlugs = cart.items.map(i => i.product_slug).filter(Boolean);
+        const cartSlugs = new Set(cart.items.map(i => i.product_slug).filter(Boolean));
         const cartCombos = cart.items.map(i => i.combo_id).filter(Boolean);
-        setUpsellProducts(allProds.data.filter(p => !cartSlugs.includes(p.slug)));
+
+        // Determine attributes of products currently in the cart
+        const cartProducts = [...cartSlugs]
+          .map(slug => allProds.data.find(p => p.slug === slug))
+          .filter(Boolean);
+        const cartNiches = new Set(cartProducts.map(p => p.niche).filter(Boolean));
+        const cartConcerns = new Set(cartProducts.flatMap(p => p.concerns || []).filter(Boolean));
+        const cartCategories = new Set(cartProducts.map(p => p.category).filter(Boolean));
+
+        // Add recently viewed product slugs (from sessionStorage, set by ProductDetailPage)
+        let recentlyViewed = [];
+        try { recentlyViewed = JSON.parse(sessionStorage.getItem('recentlyViewed') || '[]'); } catch (e) {}
+        const recentSet = new Set(recentlyViewed);
+
+        // Score each non-cart product on relevance
+        const scored = allProds.data
+          .filter(p => !cartSlugs.has(p.slug))
+          .map(p => {
+            let score = 0;
+            if (cartCategories.has(p.category)) score += 4;          // same product type
+            if ((p.concerns || []).some(c => cartConcerns.has(c))) score += 3;  // shared concern
+            if (cartNiches.has(p.niche)) score += 2;                 // same niche
+            if (recentSet.has(p.slug)) score += 1;                   // recently viewed nudge
+            return { p, score };
+          })
+          .filter(x => x.score > 0)
+          .sort((a, b) => b.score - a.score || (b.p.reviews_count || 0) - (a.p.reviews_count || 0))
+          .map(x => x.p);
+
+        // Fallback: if no relevance match, fall back to same-niche bestsellers
+        let upsell = scored;
+        if (!upsell.length && cartNiches.size) {
+          upsell = allProds.data
+            .filter(p => !cartSlugs.has(p.slug) && cartNiches.has(p.niche))
+            .sort((a, b) => (b.reviews_count || 0) - (a.reviews_count || 0));
+        }
+        // Final fallback: most-reviewed overall
+        if (!upsell.length) {
+          upsell = [...allProds.data]
+            .filter(p => !cartSlugs.has(p.slug))
+            .sort((a, b) => (b.reviews_count || 0) - (a.reviews_count || 0));
+        }
+
+        setUpsellProducts(upsell.slice(0, 8));
         setCombos(comboRes.data.filter(c => !cartCombos.includes(c.combo_id)));
       }
     } catch (err) { console.error(err); }
@@ -148,21 +191,21 @@ function CartPage() {
               </div>
             )}
 
-            {/* Upsell with images — click goes to product page */}
+            {/* You may also like — niche/concern/category-aware suggestions */}
             {upsellProducts.length > 0 && (
-              <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.15em] mb-3">Frequently Bought Together</p>
-                <div className="flex gap-2.5 overflow-x-auto pb-1">
-                  {upsellProducts.slice(0, 4).map(p => (
-                    <div key={p.slug} className="flex-shrink-0 w-28 text-center">
+              <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm" data-testid="cart-similar-products">
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.15em] mb-3">You may also like</p>
+                <div className="flex gap-2.5 overflow-x-auto hide-scrollbar pb-1">
+                  {upsellProducts.slice(0, 6).map(p => (
+                    <div key={p.slug} className="flex-shrink-0 w-28 text-center" data-testid={`cart-upsell-${p.slug}`}>
                       <Link to={`/product/${p.slug}`}>
                         <div className="w-20 h-20 mx-auto bg-stone-50 rounded-xl flex items-center justify-center mb-1.5 overflow-hidden hover:shadow-md transition-shadow">
-                          {p.images?.[0] ? <img src={p.images[0]} alt="" className="w-16 h-16 object-contain" /> : <Sparkles size={16} className="text-green-300" />}
+                          {p.images?.[0] ? <img src={p.images[0]} alt="" loading="lazy" className="w-16 h-16 object-contain" /> : <Sparkles size={16} className="text-green-300" />}
                         </div>
                       </Link>
                       <Link to={`/product/${p.slug}`}><p className="text-xs font-semibold text-gray-800 line-clamp-1 hover:text-green-700">{p.short_name}</p></Link>
                       <p className="text-xs text-gray-500">₹{p.prepaid_price}</p>
-                      <button onClick={() => addUpsellToCart(p.slug)} className="mt-1.5 w-full bg-green-600 text-white text-xs font-bold py-1.5 rounded-lg hover:bg-green-700">+ Add</button>
+                      <button onClick={() => addUpsellToCart(p.slug)} className="mt-1.5 w-full bg-green-600 text-white text-xs font-bold py-1.5 rounded-lg hover:bg-green-700" data-testid={`cart-upsell-add-${p.slug}`}>+ Add</button>
                     </div>
                   ))}
                 </div>

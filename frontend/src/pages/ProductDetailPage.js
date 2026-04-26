@@ -52,6 +52,12 @@ function ProductDetailPage() {
       try {
         const [p, all, c] = await Promise.all([axios.get(`${API}/api/products/${slug}`), axios.get(`${API}/api/products`), axios.get(`${API}/api/combos`)]);
         setProduct(p.data); setAllProducts(all.data.filter(x => x.slug !== slug)); setCombos(c.data);
+        // Track recently-viewed slugs (last 8) in sessionStorage so cart can recommend
+        try {
+          const prev = JSON.parse(sessionStorage.getItem('recentlyViewed') || '[]');
+          const next = [slug, ...prev.filter(s => s !== slug)].slice(0, 8);
+          sessionStorage.setItem('recentlyViewed', JSON.stringify(next));
+        } catch (e) {}
         if (window.fbq) window.fbq('track', 'ViewContent', { content_name: p.data.name, content_ids: [slug], content_type: 'product', value: p.data.prepaid_price, currency: 'INR' });
         trackAction('view_product', { slug });
       } catch { navigate('/shop'); }

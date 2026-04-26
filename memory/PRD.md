@@ -3,6 +3,11 @@
 ## Original Problem Statement
 > https://github.com/shadnazar/CG4.git, build it by analysing repo
 
+## Status — April 26, 2026 — Round 2: niche cards + smart cart recommendations
+- Niche cards on PC now use `lg:aspect-[2/1]` so the full image renders without cropping (previously `[16/7]` was too short).
+- Cart page now shows a niche/concern/category-aware "You may also like" strip (replaces generic "Frequently Bought Together"). Algorithm: +4 same category, +3 shared concern, +2 same niche, +1 recently-viewed (recently-viewed list is captured by ProductDetailPage and stored in sessionStorage). Falls back to same-niche bestsellers, then most-reviewed overall.
+- Verified end-to-end: adding `anti-aging-serum` to cart surfaces Vitamin C Glow Serum, Pore Refiner Serum, Hydra-Boost Toner, Under Eye Cream, SPF 50 Sunscreen, Anti-Aging Night Cream.
+
 ## Status — April 26, 2026
 Repo cloned and bootstrapped successfully on Emergent platform. Site is live and serving all 17 seeded products.
 
