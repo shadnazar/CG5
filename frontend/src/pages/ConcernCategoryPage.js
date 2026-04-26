@@ -90,65 +90,34 @@ export default function ConcernCategoryPage({ mode = 'concern' }) {
   }
 
   const accentFrom = head.accent_from || '#dcfce7';
-  const accentTo = head.accent_to || '#bbf7d0';
   const accentText = head.accent_text || '#14532d';
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-stone-50 via-white to-stone-50" data-testid={`${mode}-page`}>
-      {/* SLIM HEADER — concern mode shows just a back link + title; category mode keeps the full hero */}
-      {mode === 'concern' ? (
-        <section className="bg-white border-b border-stone-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
-            <Link to="/skincare" className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold mb-2 hover:underline" style={{ color: accentText }}>
-              <ChevronLeft size={13} /> Back to Skincare
-            </Link>
-            <h1 className="font-heading text-xl sm:text-3xl font-black leading-tight tracking-tight" style={{ color: accentText }}>
-              {head.icon && <span className="mr-2">{head.icon}</span>}
-              For {head.name.toLowerCase()}, choose a <span className="italic">product type</span>
-            </h1>
-          </div>
-        </section>
-      ) : (
-        <section
-          className="relative overflow-hidden"
-          style={{ background: `linear-gradient(135deg, ${accentFrom} 0%, ${accentTo} 100%)` }}
-        >
-          <div className="absolute inset-0 opacity-40 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 80% 20%, rgba(255,255,255,0.5) 0%, transparent 60%)' }} />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-14">
-            <Link to="/cosmetics" className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold mb-3 sm:mb-4 hover:underline" style={{ color: accentText }}>
-              <ChevronLeft size={13} /> Back to Cosmetics
-            </Link>
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center">
-              <div className="md:col-span-7 lg:col-span-8">
-                <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.3em] uppercase mb-1.5 sm:mb-2" style={{ color: accentText, opacity: 0.7 }}>
-                  SHOP BY CATEGORY
-                </p>
-                <h1 className="font-heading text-2xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight mb-2 sm:mb-3" style={{ color: accentText }}>
-                  {head.icon && <span className="mr-2">{head.icon}</span>}
-                  {head.name}
-                </h1>
-                {head.tagline && (
-                  <p className="text-xs sm:text-base font-semibold mb-1 sm:mb-2" style={{ color: accentText, opacity: 0.85 }}>
-                    {head.tagline}
-                  </p>
-                )}
-                {head.description && (
-                  <p className="text-xs sm:text-base max-w-2xl leading-relaxed" style={{ color: accentText, opacity: 0.75 }}>
-                    {head.description}
-                  </p>
-                )}
-              </div>
-              {head.image && (
-                <div className="md:col-span-5 lg:col-span-4">
-                  <div className="relative aspect-[4/3] rounded-2xl sm:rounded-3xl overflow-hidden ring-2 sm:ring-4 ring-white/40 shadow-2xl">
-                    <img src={head.image} alt={head.name} className="w-full h-full object-cover" />
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* SLIM HEADER — same compact look for both concern and category modes */}
+      <section className="bg-white border-b border-stone-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
+          <Link
+            to={mode === 'concern' ? '/skincare' : '/cosmetics'}
+            className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold mb-2 hover:underline"
+            style={{ color: accentText }}
+          >
+            <ChevronLeft size={13} /> Back to {mode === 'concern' ? 'Skincare' : 'Cosmetics'}
+          </Link>
+          <h1 className="font-heading text-xl sm:text-3xl font-black leading-tight tracking-tight" style={{ color: accentText }}>
+            {head.icon && <span className="mr-2">{head.icon}</span>}
+            {mode === 'concern'
+              ? <>For {head.name.toLowerCase()}, choose a <span className="italic">product type</span></>
+              : <>{head.name}</>
+            }
+          </h1>
+          {mode === 'category' && head.tagline && (
+            <p className="text-xs sm:text-sm font-medium mt-1.5" style={{ color: accentText, opacity: 0.7 }}>
+              {head.tagline}
+            </p>
+          )}
+        </div>
+      </section>
 
       {/* CONCERN MODE: CIRCULAR CATEGORY PICKER */}
       {mode === 'concern' && concernCategoryItems.length > 0 && (

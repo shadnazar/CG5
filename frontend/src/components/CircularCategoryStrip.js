@@ -50,8 +50,7 @@ export default function CircularCategoryStrip({ items, routePrefix, title, subti
   if (!items?.length) return null;
 
   return (
-    <section className="relative" data-testid={`${testIdPrefix}-strip`}>
-      {(title || subtitle) && (
+    <section className="relative" data-testid={`${testIdPrefix}-strip`}>      {(title || subtitle) && (
         <div className="text-center mb-6 sm:mb-8">
           {subtitle && (
             <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.4em] uppercase mb-1.5" style={{ color: accent }}>
@@ -98,61 +97,76 @@ export default function CircularCategoryStrip({ items, routePrefix, title, subti
             const fromColor = it.accent_from || '#dcfce7';
             const toColor = it.accent_to || '#bbf7d0';
             return (
-              <Link
+              <CircleItem
                 key={it.slug}
-                to={`${routePrefix}/${it.slug}`}
-                className="group flex-shrink-0 flex flex-col items-center snap-start w-[72px] sm:w-[100px] md:w-[110px] focus:outline-none"
-                data-testid={`${testIdPrefix}-${it.slug}`}
-              >
-                {/* Outer ring with brand color halo */}
-                <div className="relative">
-                  <div
-                    className="rounded-full p-[3px] transition-all duration-300 group-hover:scale-105"
-                    style={{ background: `linear-gradient(135deg, ${fromColor} 0%, ${toColor} 100%)` }}
-                  >
-                    <div className="rounded-full p-[2px] bg-white">
-                      <div
-                        className="w-[60px] h-[60px] sm:w-[88px] sm:h-[88px] md:w-[96px] md:h-[96px] rounded-full overflow-hidden relative bg-stone-100"
-                        style={{ background: `linear-gradient(135deg, ${fromColor} 0%, ${toColor} 100%)` }}
-                      >
-                        {it.image ? (
-                          <img
-                            src={it.image}
-                            alt={it.name}
-                            loading="lazy"
-                            decoding="async"
-                            onLoad={(e) => e.currentTarget.classList.remove('opacity-0')}
-                            className="w-full h-full object-cover transition-all duration-500 opacity-0 group-hover:scale-110"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-2xl sm:text-3xl">
-                            {it.icon || '✨'}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  {/* Hover glow ring */}
-                  <div
-                    className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ring-2 ring-offset-2"
-                    style={{ '--tw-ring-color': accent, ringColor: accent }}
-                  />
-                </div>
-                <div className="mt-2 text-center w-full">
-                  <p className="text-[10px] sm:text-[11px] md:text-[12px] font-bold leading-tight text-gray-800 group-hover:text-gray-900 line-clamp-2 min-h-[28px]">
-                    {it.name}
-                  </p>
-                  {it.tagline && (
-                    <p className="text-[9px] sm:text-[10px] text-gray-400 line-clamp-1 mt-0.5 hidden sm:block">
-                      {it.tagline}
-                    </p>
-                  )}
-                </div>
-              </Link>
+                item={it}
+                routePrefix={routePrefix}
+                fromColor={fromColor}
+                toColor={toColor}
+                accent={accent}
+                testIdPrefix={testIdPrefix}
+              />
             );
           })}
         </div>
       </div>
     </section>
+  );
+}
+
+
+function CircleItem({ item: it, routePrefix, fromColor, toColor, accent, testIdPrefix }) {
+  const [errored, setErrored] = useState(false);
+  const showFallback = !it.image || errored;
+  return (
+    <Link
+      to={`${routePrefix}/${it.slug}`}
+      className="group flex-shrink-0 flex flex-col items-center snap-start w-[72px] sm:w-[100px] md:w-[110px] focus:outline-none"
+      data-testid={`${testIdPrefix}-${it.slug}`}
+    >
+      <div className="relative">
+        <div
+          className="rounded-full p-[3px] transition-all duration-300 group-hover:scale-105"
+          style={{ background: `linear-gradient(135deg, ${fromColor} 0%, ${toColor} 100%)` }}
+        >
+          <div className="rounded-full p-[2px] bg-white">
+            <div
+              className="w-[60px] h-[60px] sm:w-[88px] sm:h-[88px] md:w-[96px] md:h-[96px] rounded-full overflow-hidden relative flex items-center justify-center"
+              style={{ background: `linear-gradient(135deg, ${fromColor} 0%, ${toColor} 100%)` }}
+            >
+              {showFallback ? (
+                <span className="text-2xl sm:text-3xl select-none" style={{ color: accent }}>
+                  {it.icon || '✨'}
+                </span>
+              ) : (
+                <img
+                  src={it.image}
+                  alt={it.name}
+                  loading="lazy"
+                  decoding="async"
+                  onLoad={(e) => e.currentTarget.classList.remove('opacity-0')}
+                  onError={() => setErrored(true)}
+                  className="w-full h-full object-cover transition-all duration-500 opacity-0 group-hover:scale-110"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+        <div
+          className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ring-2 ring-offset-2"
+          style={{ '--tw-ring-color': accent, ringColor: accent }}
+        />
+      </div>
+      <div className="mt-2 text-center w-full">
+        <p className="text-[10px] sm:text-[11px] md:text-[12px] font-bold leading-tight text-gray-800 group-hover:text-gray-900 line-clamp-2 min-h-[28px]">
+          {it.name}
+        </p>
+        {it.tagline && (
+          <p className="text-[9px] sm:text-[10px] text-gray-400 line-clamp-1 mt-0.5 hidden sm:block">
+            {it.tagline}
+          </p>
+        )}
+      </div>
+    </Link>
   );
 }

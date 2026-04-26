@@ -8,7 +8,6 @@ import WhatsAppButton from '../components/WhatsAppButton';
 import { useTracking } from '../providers/TrackingProvider';
 
 // Lazy load heavy components that aren't immediately visible
-const RecentPurchaseNotification = lazy(() => import('../components/RecentPurchaseNotification'));
 const DiscountPopup = lazy(() => import('../components/DiscountPopup'));
 const CookieConsent = lazy(() => import('../components/CookieConsent'));
 
@@ -20,7 +19,6 @@ const EmptyFallback = () => null;
 
 function PublicLayout({ children }) {
   const [showDiscountPopup, setShowDiscountPopup] = useState(false);
-  const [showNotifications, setShowNotifications] = useState(true); // Show immediately
   const { trackAction } = useTracking();
   const location = useLocation();
   const showNicheCards = NICHE_HOME_ROUTES.includes(location.pathname);
@@ -72,9 +70,6 @@ function PublicLayout({ children }) {
       
       {/* Lazy loaded components */}
       <Suspense fallback={<EmptyFallback />}>
-        {/* Notifications - only on product-related pages */}
-        {showNotifications && <RecentPurchaseNotification />}
-        
         {/* Discount Popup */}
         {showDiscountPopup && (
           <DiscountPopup

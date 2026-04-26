@@ -21,8 +21,9 @@ const ANTIAGING_FALLBACK_IMG = {
   'cleanser':               'https://images.unsplash.com/photo-1556228852-80b6e5eeff06?auto=format&fit=crop&w=400&q=80',
 };
 
-/** Single circular tile — image only, label below. Skeleton-aware. */
-function Circle({ to, image, label, accent, testId }) {
+/** Single circular tile — image only, label below. Skeleton-aware + error fallback. */
+function Circle({ to, image, label, accent, icon, testId }) {
+  const [errored, setErrored] = React.useState(false);
   return (
     <Link
       to={to}
@@ -33,18 +34,21 @@ function Circle({ to, image, label, accent, testId }) {
         className="relative w-[78px] h-[78px] sm:w-[110px] sm:h-[110px] lg:w-[140px] lg:h-[140px] rounded-full p-[3px] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
         style={{ background: `linear-gradient(135deg, ${accent}33 0%, ${accent}10 60%, transparent 100%)` }}
       >
-        <div className="w-full h-full rounded-full overflow-hidden bg-stone-100 ring-1 ring-stone-200">
-          {image ? (
+        <div className="w-full h-full rounded-full overflow-hidden bg-stone-100 ring-1 ring-stone-200 flex items-center justify-center">
+          {image && !errored ? (
             <img
               src={image}
               alt={label}
               loading="lazy"
               decoding="async"
               onLoad={(e) => e.currentTarget.classList.remove('opacity-0')}
+              onError={() => setErrored(true)}
               className="w-full h-full object-cover transition-all duration-500 opacity-0 group-hover:scale-110"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-stone-100 to-stone-200" />
+            <span className="text-3xl sm:text-4xl select-none" style={{ color: accent }}>
+              {icon || '✨'}
+            </span>
           )}
         </div>
       </div>
@@ -169,6 +173,7 @@ export default function CategoriesPage() {
                     image={p.images?.[0] || ANTIAGING_FALLBACK_IMG[p.slug]}
                     label={p.short_name || p.name}
                     accent={NICHES_META['anti-aging'].accent}
+                    icon="🧴"
                     testId={`cat-circle-${p.slug}`}
                   />
                 ))}
@@ -185,6 +190,7 @@ export default function CategoriesPage() {
                     image={c.image}
                     label={c.name}
                     accent={NICHES_META['skincare'].accent}
+                    icon={c.icon}
                     testId={`cat-circle-${c.slug}`}
                   />
                 ))}
@@ -201,6 +207,7 @@ export default function CategoriesPage() {
                     image={c.image}
                     label={c.name}
                     accent={NICHES_META['cosmetics'].accent}
+                    icon={c.icon}
                     testId={`cat-circle-${c.slug}`}
                   />
                 ))}

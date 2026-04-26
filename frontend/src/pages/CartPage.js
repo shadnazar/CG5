@@ -200,7 +200,18 @@ function CartPage() {
                     <div key={p.slug} className="flex-shrink-0 w-28 text-center" data-testid={`cart-upsell-${p.slug}`}>
                       <Link to={`/product/${p.slug}`}>
                         <div className="w-20 h-20 mx-auto bg-stone-50 rounded-xl flex items-center justify-center mb-1.5 overflow-hidden hover:shadow-md transition-shadow">
-                          {p.images?.[0] ? <img src={p.images[0]} alt="" loading="lazy" className="w-16 h-16 object-contain" /> : <Sparkles size={16} className="text-green-300" />}
+                          {p.images?.[0] ? (
+                            <img
+                              src={p.images[0]}
+                              alt=""
+                              loading="lazy"
+                              onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement.querySelector('.upsell-fallback').style.display = 'flex'; }}
+                              className="w-16 h-16 object-contain"
+                            />
+                          ) : null}
+                          <div className="upsell-fallback w-16 h-16 items-center justify-center text-green-300" style={{ display: p.images?.[0] ? 'none' : 'flex' }}>
+                            <Sparkles size={20} />
+                          </div>
                         </div>
                       </Link>
                       <Link to={`/product/${p.slug}`}><p className="text-xs font-semibold text-gray-800 line-clamp-1 hover:text-green-700">{p.short_name}</p></Link>
