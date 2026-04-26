@@ -102,21 +102,16 @@ function Homepage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
             <div className="lg:col-span-12">
               <div className="relative bg-white rounded-2xl sm:rounded-3xl ring-1 ring-emerald-100 shadow-sm overflow-hidden flex flex-col sm:flex-row">
-                {/* Single image */}
-                <div className="relative sm:w-[42%] aspect-[4/3] sm:aspect-auto bg-gradient-to-br from-emerald-50 via-white to-amber-50/40 flex items-center justify-center p-5 sm:p-7">
+                {/* Image placeholder — clean empty space for future product photo */}
+                <div className="relative sm:w-[42%] aspect-[4/3] sm:aspect-auto bg-gradient-to-br from-emerald-50 via-white to-amber-50/30 flex items-center justify-center p-5 sm:p-7 border-b sm:border-b-0 sm:border-r border-emerald-100/60">
                   <span className="absolute top-3 left-3 bg-amber-400 text-amber-950 font-black text-[10px] sm:text-xs px-2.5 py-1 rounded-full shadow-md tracking-wide">
                     SAVE ₹{(kit.mrp_total - kit.combo_prepaid_price)?.toLocaleString()}
                   </span>
-                  {(kit.image || products.find(pr => pr.slug === kit.product_slugs?.[0])?.images?.[0]) ? (
-                    <img
-                      src={kit.image || products.find(pr => pr.slug === kit.product_slugs?.[0])?.images?.[0]}
-                      alt={kit.name}
-                      className="max-h-full max-w-full object-contain drop-shadow-xl"
-                      data-testid="complete-kit-image"
-                    />
-                  ) : (
-                    <Sparkles className="w-14 h-14 text-emerald-200" />
-                  )}
+                  <div className="text-center text-emerald-700/70" data-testid="complete-kit-image-placeholder">
+                    <Sparkles className="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 text-emerald-300" />
+                    <p className="text-[11px] sm:text-xs font-bold tracking-[0.25em] uppercase">Product Image</p>
+                    <p className="text-[10px] sm:text-[11px] mt-1 text-emerald-700/50">Coming soon</p>
+                  </div>
                 </div>
                 {/* Content */}
                 <div className="flex-1 p-5 sm:p-7 flex flex-col justify-center">
@@ -269,8 +264,8 @@ function DermatologistSection() {
       <div className="max-w-7xl mx-auto px-3 sm:px-6">
         <div className="bg-white rounded-2xl sm:rounded-3xl ring-1 ring-emerald-100 p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
           <div className="lg:col-span-5">
-            <div className="aspect-[4/3] rounded-2xl overflow-hidden ring-1 ring-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50">
-              <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=900&q=80" alt="Dermatologist consulting" className="w-full h-full object-cover" />
+            <div className="aspect-[4/5] sm:aspect-[4/3] rounded-2xl overflow-hidden ring-1 ring-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50">
+              <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=900&q=80" alt="Board-certified dermatologist" className="w-full h-full object-cover object-top" />
             </div>
           </div>
           <div className="lg:col-span-7">

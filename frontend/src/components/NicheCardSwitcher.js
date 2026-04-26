@@ -37,9 +37,9 @@ export default function NicheCardSwitcher() {
   };
 
   return (
-    <section className="bg-white py-2 sm:py-3" data-testid="niche-card-switcher">
-      <div className="max-w-3xl mx-auto px-3 sm:px-5">
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+    <section className="bg-white py-2 sm:py-4" data-testid="niche-card-switcher">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:gap-6">
           {niches.map(n => {
             const image = CARD_IMAGES[n.slug];
             const ring = ACTIVE_RING[n.slug] || '#22c55e';
@@ -50,7 +50,7 @@ export default function NicheCardSwitcher() {
                 to={n.route}
                 data-testid={`niche-card-${n.slug}`}
                 aria-label={n.name}
-                className={`group relative block aspect-[7/6] rounded-2xl overflow-hidden bg-stone-100 transition-all duration-300 ${
+                className={`group relative block aspect-[7/6] sm:aspect-[5/3] lg:aspect-[16/7] rounded-2xl overflow-hidden bg-stone-100 transition-all duration-300 ${
                   active
                     ? 'ring-2 sm:ring-[3px] shadow-lg shadow-black/10 scale-[1.01]'
                     : 'ring-1 ring-stone-200 hover:ring-stone-300 hover:-translate-y-0.5 hover:shadow-md'

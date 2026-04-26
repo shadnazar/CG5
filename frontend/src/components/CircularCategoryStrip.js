@@ -112,7 +112,7 @@ export default function CircularCategoryStrip({ items, routePrefix, title, subti
                   >
                     <div className="rounded-full p-[2px] bg-white">
                       <div
-                        className="w-[60px] h-[60px] sm:w-[88px] sm:h-[88px] md:w-[96px] md:h-[96px] rounded-full overflow-hidden relative"
+                        className="w-[60px] h-[60px] sm:w-[88px] sm:h-[88px] md:w-[96px] md:h-[96px] rounded-full overflow-hidden relative bg-stone-100"
                         style={{ background: `linear-gradient(135deg, ${fromColor} 0%, ${toColor} 100%)` }}
                       >
                         {it.image ? (
@@ -120,7 +120,9 @@ export default function CircularCategoryStrip({ items, routePrefix, title, subti
                             src={it.image}
                             alt={it.name}
                             loading="lazy"
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            decoding="async"
+                            onLoad={(e) => e.currentTarget.classList.remove('opacity-0')}
+                            className="w-full h-full object-cover transition-all duration-500 opacity-0 group-hover:scale-110"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-2xl sm:text-3xl">

@@ -7,9 +7,9 @@ const API = process.env.REACT_APP_BACKEND_URL;
 
 /* Niche metadata (no in-card icon, just heading + accent) */
 const NICHES_META = {
-  'anti-aging': { name: 'Anti-Aging', tagline: 'Youthful Radiance', accent: '#0f766e', soft: 'from-emerald-50 to-white' },
-  'skincare':   { name: 'Skincare',   tagline: 'Healthy Glowing Skin', accent: '#0e7490', soft: 'from-cyan-50 to-white' },
-  'cosmetics':  { name: 'Cosmetics',  tagline: 'Enhance Your Beauty',  accent: '#be185d', soft: 'from-rose-50 to-white' },
+  'anti-aging': { name: 'Anti-Aging', tagline: 'Youthful Radiance', accent: '#0f766e', soft: 'from-emerald-50/60 to-white' },
+  'skincare':   { name: 'Skincare',   tagline: 'Healthy Glowing Skin', accent: '#0e7490', soft: 'from-cyan-50/60 to-white' },
+  'cosmetics':  { name: 'Cosmetics',  tagline: 'Enhance Your Beauty',  accent: '#be185d', soft: 'from-rose-50/60 to-white' },
 };
 
 /* Curated product images per anti-aging product slug (skincare-style square thumbnails) */
@@ -21,7 +21,7 @@ const ANTIAGING_FALLBACK_IMG = {
   'cleanser':               'https://images.unsplash.com/photo-1556228852-80b6e5eeff06?auto=format&fit=crop&w=400&q=80',
 };
 
-/** Single circular tile — image only, label below */
+/** Single circular tile — image only, label below. Skeleton-aware. */
 function Circle({ to, image, label, accent, testId }) {
   return (
     <Link
@@ -30,45 +30,52 @@ function Circle({ to, image, label, accent, testId }) {
       className="group flex flex-col items-center text-center focus:outline-none"
     >
       <div
-        className="relative w-[78px] h-[78px] sm:w-[96px] sm:h-[96px] rounded-full p-[3px] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
+        className="relative w-[78px] h-[78px] sm:w-[110px] sm:h-[110px] lg:w-[140px] lg:h-[140px] rounded-full p-[3px] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
         style={{ background: `linear-gradient(135deg, ${accent}33 0%, ${accent}10 60%, transparent 100%)` }}
       >
-        <div className="w-full h-full rounded-full overflow-hidden bg-stone-50 ring-1 ring-stone-200">
+        <div className="w-full h-full rounded-full overflow-hidden bg-stone-100 ring-1 ring-stone-200">
           {image ? (
-            <img src={image} alt={label} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+            <img
+              src={image}
+              alt={label}
+              loading="lazy"
+              decoding="async"
+              onLoad={(e) => e.currentTarget.classList.remove('opacity-0')}
+              className="w-full h-full object-cover transition-all duration-500 opacity-0 group-hover:scale-110"
+            />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-stone-100 to-stone-200" />
           )}
         </div>
       </div>
-      <span className="mt-2 text-[11px] sm:text-[12px] font-bold text-stone-800 leading-tight max-w-[88px] sm:max-w-[100px] line-clamp-2">
+      <span className="mt-2 sm:mt-3 text-[11px] sm:text-[13px] lg:text-[14px] font-bold text-stone-800 leading-tight max-w-[88px] sm:max-w-[120px] lg:max-w-[150px] line-clamp-2">
         {label}
       </span>
     </Link>
   );
 }
 
-/** Section header with niche name and tagline accent */
-function NicheSection({ slug, items, query, children }) {
+/** Section: Amazon-style — clean white card with rounded border, niche accent eyebrow */
+function NicheSection({ slug, items, children }) {
   const meta = NICHES_META[slug];
   if (!items?.length && !children) return null;
   return (
     <section
-      className={`relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br ${meta.soft} ring-1 ring-stone-200/70 px-4 sm:px-6 py-5 sm:py-7 mb-5`}
+      className="relative rounded-2xl sm:rounded-3xl bg-white ring-1 ring-stone-200 px-4 sm:px-7 lg:px-9 py-6 sm:py-8 mb-5 sm:mb-7"
       data-testid={`category-niche-${slug}`}
     >
-      <div className="flex items-end justify-between mb-4">
+      <div className="flex items-end justify-between mb-5 sm:mb-7">
         <div>
-          <p className="text-[10px] font-black tracking-[0.28em] uppercase mb-1" style={{ color: meta.accent }}>
+          <p className="text-[10px] sm:text-[11px] font-black tracking-[0.28em] uppercase mb-1" style={{ color: meta.accent }}>
             {meta.tagline}
           </p>
-          <h2 className="font-heading text-2xl sm:text-3xl font-black text-stone-900 leading-tight tracking-tight">
+          <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-black text-stone-900 leading-tight tracking-tight">
             {meta.name}
           </h2>
         </div>
         <Link
           to={slug === 'anti-aging' ? '/' : `/${slug}`}
-          className="text-[11px] font-bold hover:underline"
+          className="text-[11px] sm:text-xs font-bold hover:underline whitespace-nowrap"
           style={{ color: meta.accent }}
           data-testid={`category-niche-${slug}-viewall`}
         >
@@ -81,10 +88,9 @@ function NicheSection({ slug, items, query, children }) {
 }
 
 /**
- * /categories — single-scroll mobile-first hub.
- *  - No pill switcher, no icons in tiles.
- *  - Three sections stacked vertically: Anti-Aging products → Skincare categories → Cosmetics categories.
- *  - Each section has a heading + tagline + 4-col image-circle grid.
+ * /categories — full-width Amazon-style hub.
+ *  - Three sections (Anti-Aging products → Skincare categories → Cosmetics categories).
+ *  - Each section: clean white card + 4 cols (mobile) / 6 cols (sm) / 8 cols (lg) circle grid.
  *  - Single search input filters all 3 sections live.
  */
 export default function CategoriesPage() {
@@ -121,14 +127,14 @@ export default function CategoriesPage() {
     <div className="min-h-screen bg-stone-50/60 pb-24" data-testid="categories-page">
       {/* Header + search */}
       <div className="bg-white border-b border-stone-200">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-4">
-          <h1 className="font-heading text-2xl sm:text-3xl font-black text-stone-900 tracking-tight" data-testid="categories-title">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-4">
+          <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-black text-stone-900 tracking-tight" data-testid="categories-title">
             Categories
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
             All products across all niches in one place.
           </p>
-          <div className="mt-3 relative">
+          <div className="mt-3 relative max-w-2xl">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
             <input
               value={query}
@@ -143,11 +149,11 @@ export default function CategoriesPage() {
       </div>
 
       {/* Sections */}
-      <div className="max-w-3xl mx-auto px-3 sm:px-6 pt-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-5 sm:pt-7">
         {loading ? (
-          <div className="bg-white rounded-2xl ring-1 ring-stone-200/80 p-6 animate-pulse">
+          <div className="bg-white rounded-2xl ring-1 ring-stone-200 p-6 animate-pulse">
             <div className="h-6 w-1/3 bg-stone-100 rounded mb-4" />
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-3">
               {[...Array(8)].map((_, i) => <div key={i} className="aspect-square rounded-full bg-stone-100" />)}
             </div>
           </div>
@@ -155,7 +161,7 @@ export default function CategoriesPage() {
           <>
             {/* ANTI-AGING — products */}
             <NicheSection slug="anti-aging" items={antiAgingProducts}>
-              <div className="grid grid-cols-4 gap-x-2 sm:gap-x-4 gap-y-5">
+              <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-6 sm:gap-y-8">
                 {antiAgingProducts.filter(filterFn).map(p => (
                   <Circle
                     key={p.slug}
@@ -171,7 +177,7 @@ export default function CategoriesPage() {
 
             {/* SKINCARE — categories */}
             <NicheSection slug="skincare" items={skincareCats}>
-              <div className="grid grid-cols-4 gap-x-2 sm:gap-x-4 gap-y-5">
+              <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-6 sm:gap-y-8">
                 {skincareCats.filter(filterFn).map(c => (
                   <Circle
                     key={c.slug}
@@ -187,7 +193,7 @@ export default function CategoriesPage() {
 
             {/* COSMETICS — categories */}
             <NicheSection slug="cosmetics" items={cosmeticsCats}>
-              <div className="grid grid-cols-4 gap-x-2 sm:gap-x-4 gap-y-5">
+              <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-6 sm:gap-y-8">
                 {cosmeticsCats.filter(filterFn).map(c => (
                   <Circle
                     key={c.slug}
